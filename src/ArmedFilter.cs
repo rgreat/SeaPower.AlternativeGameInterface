@@ -49,6 +49,11 @@ namespace AlternativeGameInterface
                 try { var keep = a.SourcePredicate(__instance); if (keep != null) a.FilterBy(__instance, keep, "sources"); }
                 catch (Exception e) { Trace("FilterSources: " + e); }
             }
+            if (a._improvedUI.Value)
+            {
+                try { var set = a.NatMultiOf(__instance); if (set != null) a.FilterBy(__instance, e => a.NationMatch(e, set), "countries"); }
+                catch (Exception e) { Trace("FilterCountries: " + e); }
+            }
             try { a.AfterFilters(__instance); }
             catch (Exception e) { Trace("AfterFilters: " + e); }
         }

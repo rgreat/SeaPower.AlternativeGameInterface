@@ -26,7 +26,7 @@ namespace AlternativeGameInterface
         ConfigEntry<string> _labelName, _titleName;
         MethodInfo _matchObject, _matchWeapon, _matchSensor, _missionYear;
 
-        sealed class PinState { public object Entry; }
+        sealed class PinState { public object Entry; public bool Seen; }
         static readonly ConditionalWeakTable<object, PinState> Pins = new ConditionalWeakTable<object, PinState>();
         sealed class NationMaster { public List<object> All = new List<object>(); }
         static readonly ConditionalWeakTable<object, string> NationBase = new ConditionalWeakTable<object, string>();      // a nation -> its name as the game gave it
@@ -199,6 +199,25 @@ namespace AlternativeGameInterface
             return int.MaxValue;
         }
 
+        /// <summary>KeepOpenedUnit: the window shows another unit now and the pinned unit has no tab in the strip (closed, or taken out as a window):
+        /// it is no longer pinned and the tree is filtered again without it. Waits until the pinned unit has been seen shown (the pin is made
+        /// while the window opens, before its page is set). Called from the window step.</summary>
+        void UnpinStep(object vm)
+        {
+            var browser = Get(vm, "Browser");
+            PinState ps;
+            if (browser == null || !Pins.TryGetValue(browser, out ps) || ps.Entry == null) return;
+            var cur = Get(vm, "SelectedMuseumEntry");
+            if (cur == null) return;
+            if (SamePage(ps.Entry, cur)) { ps.Seen = true; return; }
+            if (!ps.Seen) return;
+            RefTabState st;
+            if (RefTabsByVm.TryGetValue(vm, out st) && TabIndex(st, ps.Entry) >= 0) return;
+            Pins.Remove(browser);
+            Trace("opened unit no longer kept in the tree: " + TextOf(Get(ps.Entry, "DisplayName")));
+            try { if (_updateFiltered != null) _updateFiltered.Invoke(browser, null); } catch (Exception e) { Trace("unpin refresh: " + (e.InnerException ?? e).Message); }
+        }
+
         void InjectPinned(object browser)
         {
             PinState ps;
@@ -289,7 +308,7 @@ namespace AlternativeGameInterface
             if (text.Length > 0 || byDate || armed || _collectSrc != null || byCount || _improvedUI.Value)
             {
                 present = new Dictionary<string, int>();
-                _collectTotal = 0; _seenTypes.Clear();
+                _collectTotal = 0; _seenTypes.Clear(); _seenUnion.Clear(); _unionCount = 0; _collectSet = NatMultiOf(browser);
                 int year = 0;
                 if (byDate && _missionYear != null) { var y = _missionYear.Invoke(null, null); if (y is int) year = (int)y; }
                 bool nameOnly = GetB(browser, "SearchByNameOnly");
@@ -320,6 +339,7 @@ namespace AlternativeGameInterface
             // the counts for the drop-down of the mod (CountryMenu.cs); the nations keep the game's plain names
             var ni = NatInfos.GetOrCreateValue(browser);
             ni.Count.Clear();
+            ni.MultiCount = _collectSet == null ? -1 : _unionCount;
             if (_improvedUI.Value && present != null)
                 foreach (var n in m.All) ni.Count[n] = ReferenceEquals(n, m.All[0]) ? _collectTotal : CountOf(present, n);
             foreach (var n in m.All)
@@ -412,6 +432,7 @@ namespace AlternativeGameInterface
                 // the count is of unit TYPES (an ini): the variants, squadrons and loadouts of one type are one; weapons and sensors count each
                 string ini = IsUnitEntry(e) ? Get(e, "IniRef") as string : null;
                 bool leaf = kids == null || kids.Count == 0;
+                if (_collectSet != null && NationMatch(e, _collectSet) && (string.IsNullOrEmpty(ini) ? leaf : _seenUnion.Add(ini.ToLowerInvariant()))) _unionCount++;
                 if (string.IsNullOrEmpty(ini)) { NationsOf(e, present, leaf, null); if (leaf) _collectTotal++; }
                 else { NationsOf(e, present, true, ini.ToLowerInvariant()); if (_seenTypes.Add("|" + ini.ToLowerInvariant())) _collectTotal++; }
             }
@@ -434,6 +455,29 @@ namespace AlternativeGameInterface
                 var v = Get(e, f) as string;
                 if (v != null && v.ToLowerInvariant().Contains(text)) return true;
             }
+            return false;
+        }
+
+        readonly HashSet<string> _seenUnion = new HashSet<string>();   // the unit types already counted for the several chosen countries
+        int _unionCount;
+        HashSet<string> _collectSet;
+
+        /// <summary>The nations of an entry (ids): its Nation, its Nations, "Civilian" for a civ_ unit.</summary>
+        static List<string> EntryNations(object e, Func<object, string, object> get)
+        {
+            var r = new List<string>();
+            var one = get(e, "Nation") as string;
+            if (!string.IsNullOrEmpty(one)) r.Add(one);
+            var many = get(e, "Nations") as IEnumerable;
+            if (many != null && !(many is string)) foreach (var n in many) { var s = n as string; if (!string.IsNullOrEmpty(s)) r.Add(s); }
+            var ini = get(e, "IniRef") as string;
+            if (ini != null && ini.StartsWith("civ_", StringComparison.OrdinalIgnoreCase)) r.Add("Civilian");
+            return r;
+        }
+
+        bool NationMatch(object e, HashSet<string> set)
+        {
+            foreach (var n in EntryNations(e, (o, k) => Get(o, k))) if (set.Contains(n)) return true;
             return false;
         }
 

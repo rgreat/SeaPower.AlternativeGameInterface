@@ -2,4 +2,7 @@ Version 2.9.2
 - Fixed: the Formation Editor window is remembered by default (for an unchanged "Windows to remember" list).
 - Fixed: switching off "Weapon Sonobuoys" in Map Layers now also removes the text of the sonobuoys.
 - Event Log: long lines wrap to the window width (new option, on).
-- Unit Reference: new country drop-down: flags, the number of unit types of the open tab after each name, and a switch at the top of the menu that sorts the list alphabetically or by that number.
+- Unit Reference: new country drop-down: flags, the number of unit types of the open tab after each name, and a switch at the top of the menu that sorts the list alphabetically or by that number. Several countries can be ticked; a click on a name chooses only that one.
+- Unit Reference tabs: drag to reorder; drag a tab far away from the strip to make it a window that follows the mouse; drag a window by its title onto another one's tabs to dock it back.
+- The opened unit is dropped from the tree again when the window shows another unit and its tab is gone.
+- Mod Profiles: a Save button on every profile.

@@ -28,16 +28,16 @@ Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several m
    - A tidier unit tree: classes sorted by service date, a unit's loadout variants (Early, Late, ASW...) gathered under its class.
    - The tree scrolls to the selected unit; the wheel scrolls it only over the tree.
    - A click on a class selects its earliest variant (optional).
-   - The unit the window was opened for stays in the tree, even if the filters would hide it.
+   - The unit the window was opened for stays in the tree, even if the filters would hide it, until the window shows another unit and the opened unit has no tab any more (closed or taken out as a window): then the filters apply to it again.
    - The country list shows only countries with units for the current search.
    - Without "Search by name only" the search also looks into descriptions and unit ids.
    - Tooltips on the links to weapons, sensors and systems.
    - Loadout selector for ships, submarines and land units too, not only aircraft.
    - "Source" drop-down by the search box: show units of the ticked sources (base game, mods).
    - "Armed only" check box: hides unarmed units (rafts, targets, tankers, civilian ships...).
-   - The country list shows the number of unit types found in the open tab after each name (with the current search, date, Armed only and Source filters). The country menu has a switch at the top for its sort: by the number of unit types found ("9-1", the most first; the default) or alphabetical ("A-Z", as in the game). The last choice is kept.
+   - The country list shows the number of unit types found in the open tab after each name (with the current search, date, Armed only and Source filters). The country menu has a switch at the top for its sort: by the number of unit types found ("9-1", the most first; the default) or alphabetical ("A-Z", as in the game). The last choice is kept. A tick before each country lets you choose several countries; a click on a name chooses only that one.
    - Propulsion of ships and submarines (engine type and power) next to Max Speed.
-   - Tabs: a double click on a unit in the tree adds a tab with its page; a unit's reference opened again becomes a tab, not a new window. With Shift held a new window opens instead, the tree hidden.
+   - Tabs: a double click on a unit in the tree adds a tab with its page; a unit's reference opened again becomes a tab, not a new window. With Shift held a new window opens instead, the tree hidden. Tabs can be dragged to change their order (the tab follows the mouse). Taken far enough from the strip (the tab grows paler on the way), a tab at once becomes a Unit Reference window that follows the mouse until the button is released. A Unit Reference window dragged by its title bar onto the tab strip (or title bar) of another Unit Reference window is docked there as tabs; released over its own strip, a torn-out tab goes back.
 14. Unit Status window:
    - Reference tab: the Unit Reference of the selected unit right in the Unit Status window (also of a contact of a known type).
    - Damage Control tab: adjustable minimum height, so the Auto DC status panel at the bottom stays visible; the damage lists scroll with the wheel.
@@ -72,6 +72,7 @@ Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several m
 2. Subscribe to this mod.
 3. Start **Sea Power**.
 4. Enable the mod in the game's **Mod Manager** and press the **Apply** button.
+5. Mod Profiles (Mods menu): every saved profile has a Save button next to Load and Delete that overwrites it with the current mod selection and load order.
 
 ## Usage
 

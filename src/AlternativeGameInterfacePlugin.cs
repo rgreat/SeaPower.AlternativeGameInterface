@@ -489,6 +489,7 @@ namespace AlternativeGameInterface
             BindTreeSearchConfig();
             BindPickersConfig();
             BindModCreateConfig();
+            BindModProfilesConfig();
             BindUnitMenuConfig(); BindFormationClickConfig(); BindFormationScaleConfig(); BindRefTabsConfig();
             BindCampaignLoadoutsConfig();
             BindDismissConfig();
@@ -878,6 +879,7 @@ namespace AlternativeGameInterface
                     SafeHook("HookLeaderUpdate", () => HookLeaderUpdate(harmony, asm));
                     SafeHook("HookFineZoom", () => HookFineZoom(harmony, asm));
                     SafeHook("HookModCreate", () => HookModCreate(harmony, asm));
+                    SafeHook("HookModProfiles", () => HookModProfiles(harmony, asm));
                     SafeHook("HookCampaignLoadouts", () => HookCampaignLoadouts(harmony, asm));
                     SafeHook("HookLoadoutsOrder", () => HookLoadoutsOrder(harmony, asm));
                     SafeHook("HookCampaignEvents", () => HookCampaignEvents(harmony, asm));
@@ -1084,6 +1086,7 @@ namespace AlternativeGameInterface
         static void NationSetPostfix(object __instance, object value)
         {
             if (_nationBusy == 0 && !_nationRestoring && (object)Active != null && Active._improvedUI.Value) Active.SaveCountry(__instance, value);
+            if ((object)Active != null && !_nationRestoring && value != null && (Active.Get(value, "NationId") as string) != "All") Active.NatMultiSet(__instance, null);   // one country chosen: no several
             if ((object)Active != null) Active.NatRefreshFor(__instance);
         }
 
@@ -3426,7 +3429,7 @@ namespace AlternativeGameInterface
             if (_improvedUI.Value && !t.UrDone && now >= t.UrNext) SetupUnitReference(t, w, now);
             // the Unit Reference helpers (tree scroll / wheel guard, Armed only box, Replace button): a few times a second
             // is plenty for them, and only for windows that show a Unit Reference page (the view model is looked up once per round)
-            if (now >= t.UiNext && (_treeScroll.Value || _treeWheel.Value || _improvedUI.Value || _loadoutList.Value || _refTabs.Value))
+            if (now >= t.UiNext && (_treeScroll.Value || _treeWheel.Value || _improvedUI.Value || _loadoutList.Value || _refTabs.Value || _keepOpened.Value))
             {
                 t.UiNext = now + 0.12f;
                 var ivm = InfoViewModel(w);
@@ -3436,8 +3439,10 @@ namespace AlternativeGameInterface
                     if (_treeWheel.Value) TreeWheelStep(w, ivm);
                     if (_improvedUI.Value) { ArmedBoxStep(w, ivm); SourceBoxStep(w, ivm); }
                     if (_loadoutList.Value) ReplaceButtonStep(w, ivm);
+                    if (_keepOpened.Value) UnpinStep(ivm);
                     RefTabsStep(w, ivm);
                 }
+                if (_refTabs.Value && AnyInfoVm(w) != null) RefDockHook(w);      // every Unit Reference window (also a weapon / sensor one, no strip of its own) can be dragged onto a strip
             }
 
             // identify (content/header may be assigned shortly after the window becomes visible)
