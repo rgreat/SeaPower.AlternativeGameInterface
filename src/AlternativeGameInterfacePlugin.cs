@@ -45,7 +45,7 @@ namespace AlternativeGameInterface
     public partial class AlternativeGameInterfacePlugin : BaseUnityPlugin
     {
         public const string PluginGuid = "com.rgreat.seapower.alternativegameinterface";
-        public const string PluginVersion = "2.9.2"; // also <Version> in AlternativeGameInterface.csproj
+        public const string PluginVersion = "2.10.0"; // also <Version> in AlternativeGameInterface.csproj
         const string OldGuid = "com.rgreat.seapower.windowmemory"; // the mod was called "Window Memory" before
         const string SwGuid = "com.rgreat.seapower.smartwindows";   // ... and "Smart Windows" after that (renamed to Alternative Game Interface)
 
@@ -490,7 +490,7 @@ namespace AlternativeGameInterface
             BindPickersConfig();
             BindModCreateConfig();
             BindModProfilesConfig();
-            BindUnitMenuConfig(); BindFormationClickConfig(); BindFormationScaleConfig(); BindRefTabsConfig();
+            BindUnitMenuConfig(); BindFormationClickConfig(); BindFormationScaleConfig(); BindRefTabsConfig(); BindEncReloadConfig();
             BindCampaignLoadoutsConfig();
             BindDismissConfig();
             BindSoundReloadConfig();
@@ -3429,7 +3429,7 @@ namespace AlternativeGameInterface
             if (_improvedUI.Value && !t.UrDone && now >= t.UrNext) SetupUnitReference(t, w, now);
             // the Unit Reference helpers (tree scroll / wheel guard, Armed only box, Replace button): a few times a second
             // is plenty for them, and only for windows that show a Unit Reference page (the view model is looked up once per round)
-            if (now >= t.UiNext && (_treeScroll.Value || _treeWheel.Value || _improvedUI.Value || _loadoutList.Value || _refTabs.Value || _keepOpened.Value))
+            if (now >= t.UiNext && (_treeScroll.Value || _treeWheel.Value || _improvedUI.Value || _loadoutList.Value || _refTabs.Value || _keepOpened.Value || _testReload.Value))
             {
                 t.UiNext = now + 0.12f;
                 var ivm = InfoViewModel(w);
@@ -3440,6 +3440,7 @@ namespace AlternativeGameInterface
                     if (_improvedUI.Value) { ArmedBoxStep(w, ivm); SourceBoxStep(w, ivm); }
                     if (_loadoutList.Value) ReplaceButtonStep(w, ivm);
                     if (_keepOpened.Value) UnpinStep(ivm);
+                    EncReloadStep(ivm);
                     RefTabsStep(w, ivm);
                 }
                 if (_refTabs.Value && AnyInfoVm(w) != null) RefDockHook(w);      // every Unit Reference window (also a weapon / sensor one, no strip of its own) can be dragged onto a strip

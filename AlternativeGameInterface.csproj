@@ -1,7 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Builds AlternativeGameInterface.dll. No NuGet packages: every reference is a direct path, so it works offline.
-       Needs the .NET SDK (6+), the game, BepInEx in the game folder and the Anchor Chain Workshop item.
+       Needs the .NET SDK (6+), the game, BepInEx in the game folder and the Anchor Chain Workshop item
+       (its dll compiles the fallback entry point; the main loader is R.A.T.S. Keel, which runs the mod as it is).
        Adjust the three paths below or pass them on the command line:
          dotnet build -c Release -p:GameDir="D:\Steam\steamapps\common\Sea Power" -->
   <PropertyGroup>
@@ -14,7 +15,7 @@
     <DebugType>none</DebugType>
     <Deterministic>true</Deterministic>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
-    <Version>2.9.2</Version>
+    <Version>2.10.0</Version>
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <!-- build number written to the log (UTC time of the build): tells which dll is actually running -->
     <BuildStamp Condition="'$(BuildStamp)' == ''">$([System.DateTime]::UtcNow.ToString("yyyyMMdd.HHmm"))</BuildStamp>

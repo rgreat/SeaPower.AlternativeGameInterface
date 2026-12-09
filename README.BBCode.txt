@@ -1,8 +1,8 @@
-[b]Version 2.9.2[/b]
+[b]Version 2.10.0[/b]
 
 Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several monitors, windows that remember their place and state, transparency, a richer interface for missions and campaigns.
 
-[h1]Requires [b]R.A.T.S. Keel[/b] or [b]Anchor Chain[/b][/h1]
+[h1]Requires [b]R.A.T.S. Keel[/b] (main) or [b]Anchor Chain[/b] (fallback)[/h1]
 
 [h1]Features[/h1]
 [olist]
@@ -16,7 +16,7 @@ Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several m
 [*]Thin, customizable frame around draggable windows and the game's tooltips.
 [*]In-game settings window (gear button in the title bar of a remembered window): tabs, search, hints, undo, a row of mods, one shared language.
 [*]Background pictures of the main menu and loading screens: only the mods' (default), mixed with the game's, or only the game's. Main menu: slideshow (default) or game video.
-[*]Main menu: "Encyclopedia" opens the Unit Reference window at once, "Encyclopedia 3D" is the game's own (optional). Save / Load in the pause menu of Encyclopedia 3D.
+[*]Main menu: "Encyclopedia" opens the Unit Reference window at once, "Encyclopedia 3D" is the game's own (optional). Save / Load in the pause menu of Encyclopedia 3D. Mod Profiles get a Save button.
 [*]Mission editor: the open-mission picker starts in the last mission's folder; *.ini files are light blue. Save / Load windows remember their last folder and sort order; Load game opens on entering Scenarios / Campaign, beside the menu; Create Mod fills in the folder and picture of your Workshop item.
 [*]Enhances the UI of the Unit Reference (encyclopedia) window:
 Adds a movable splitter between the unit tree and the unit data; the tree width is remembered.
@@ -31,7 +31,7 @@ Loadout selector for ships, submarines and land units too, not only aircraft.
 "Source" drop-down by the search box: show units of the ticked sources (base game, mods).
 "Armed only" (hides unarmed units); countries show unit counts, sortable.
 Propulsion of ships and submarines (engine type and power) next to Max Speed.
-Tabs: double-click a unit in the tree to open it in a tab; Shift opens a new window with the tree hidden.
+Tabs: double-click a unit to open it in a tab (Shift: new window); drag tabs to reorder or out into a window.
 [*]Unit Status window:
 Reference tab: the Unit Reference of the selected unit right in the Unit Status window (also of a contact of a known type).
 Damage Control tab: adjustable minimum height (the Auto DC panel stays visible); the damage lists scroll with the wheel.
@@ -52,18 +52,18 @@ The window title and the name beside the tabs show the unit's name, class or typ
 [*]Desktop mode: the other monitors work like the main one for windows (Monitor in the window's menu).
 [*]Formation Manager: optionally a click goes to the unit and a double click centres the map.
 [*]Tactical Display: unit labels on a chosen side, without overlaps (other sides first, then fewer lines); formation names around the formation (with distance and altitude for flights), formation lines, FRND inside the label; Shift + wheel zooms finer. A contact's position ellipse never reaches nearer than the sensor; many sonobuoys shrink and lose their text.
-[*]Video options: the Frame Rate Limit slider goes up to 250, with a "Remove frame rate limit" check box; the V-Sync list gets "Adaptive V-Sync"; an optional FPS counter on every monitor.
+[*]Video options: the Frame Rate Limit slider goes up to 250, with a "Remove frame rate limit" check box; the V-Sync list gets "Adaptive V-Sync"; an optional FPS counter on every monitor (its place is kept per desktop).
 [/olist]
 
 [h1]Compatibility[/h1]
 [list]
 [*]Supports Sea Power version 0.9.2 and newer.
-[*]Loaders: R.A.T.S. Keel or Anchor Chain.
+[*]Loaders: R.A.T.S. Keel (main) or Anchor Chain (fallback).
 [/list]
 
 [h1]Install[/h1]
 [olist]
-[*]Subscribe to [url=https://steamcommunity.com/workshop/filedetails/?id=3835527459]RATS Keel[/url] or [url=https://steamcommunity.com/workshop/filedetails/?id=3380210757]Anchor Chain[/url] and follow instructions on mods page.
+[*]Subscribe to [url=https://steamcommunity.com/workshop/filedetails/?id=3835527459]RATS Keel[/url] (the main loader; [url=https://steamcommunity.com/workshop/filedetails/?id=3380210757]Anchor Chain[/url] is a fallback) and follow instructions on mods page.
 [*]Subscribe to this mod.
 [*]Start [b]Sea Power[/b].
 [*]Enable mod in game's [b]Mod Manager[/b] and press [b]Apply[/b] button.

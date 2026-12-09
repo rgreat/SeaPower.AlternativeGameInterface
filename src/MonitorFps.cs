@@ -8,7 +8,9 @@ namespace AlternativeGameInterface
     /// <summary>
     /// [General] MonitorFps: a frame counter on every monitor: the game's frames per second (Unity presents every frame to every active
     /// monitor), the monitor's refresh rate and, on the main one, what the multi-monitor V-Sync paces the frames by. Updated twice a second. Each counter is a small box in the view of its monitor (the
-    /// mission HUD view / the monitor's view), dragged by the mouse; its place is kept in [Debug] MonitorFpsPlaces.
+    /// mission HUD view / the monitor's view), dragged by the mouse; its place is kept in [Debug] MonitorFpsPlaces per desktop
+    /// (the desktops of ProfileSwitch): the key is dN.display[.view] (N = the desktop number), a switch puts the counters to the places
+    /// of the new desktop; records of the older format (display[.view], no dN.) fit every desktop until the counter is dragged again.
     /// </summary>
     public partial class AlternativeGameInterfacePlugin
     {
@@ -17,7 +19,7 @@ namespace AlternativeGameInterface
 
         void BindMonitorFps()
         {
-            _monFpsPlaces = Config.Bind("Debug", "MonitorFpsPlaces", "", "Places of the frame counters, written by the plugin: display[.view]:x,y;... (view: MainMenuView, PauseMenuView, LinearCampaignMapView; none = the mission) (UI units from the top left).");
+            _monFpsPlaces = Config.Bind("Debug", "MonitorFpsPlaces", "", "Places of the frame counters, written by the plugin: dN.display[.view]:x,y;... (N = the desktop number; records without dN are of the older versions, they fit every desktop until the counter is dragged again) (view: MainMenuView, PauseMenuView, LinearCampaignMapView; none = the mission) (UI units from the top left).");
             _monFps = Config.Bind("General", "MonitorFps", false, "A frame counter on every monitor: frames per second of the game.");
             _monFpsInfo = Config.Bind("Debug", "MonitorFpsInfo", false,
                 "Diagnostic lines in the frame counter: the monitor, its refresh rate and what V-Sync is synced to.");
@@ -27,6 +29,8 @@ namespace AlternativeGameInterface
         {
             if (_monFps == null) return;
             if (!_monFps.Value || !Enabled) { if (_mfBox.Count > 0) MfClear(); return; }
+            int desk = MfDesk();
+            if (desk != _mfDesk) { _mfDesk = desk; MfDeskPlaces(); }   // a desktop switch: the counters go to the places of the new desktop
             _mfFrames++;
             float now = UnityEngine.Time.unscaledTime;
             if (_mfAt == 0f) { _mfAt = now; return; }
@@ -43,8 +47,10 @@ namespace AlternativeGameInterface
         }
 
         readonly Dictionary<int, Border> _mfBox = new Dictionary<int, Border>();
+        readonly Dictionary<int, string> _mfKey = new Dictionary<int, string>();    // the place key of the box without the desktop: display[.view]
         readonly HashSet<int> _mfDrag = new HashSet<int>();                          // the boxes being dragged now (the half-second step must not put them back to the old place)
         readonly Dictionary<int, Point> _mfWant = new Dictionary<int, Point>();     // where the user put the box (it may sit more inside while the text is wider)
+        int _mfDesk = -1;                                                            // the desktop the boxes are placed for now
 
         /// <summary>The panel of the main view the counter goes in: the first panel of the mission HUD view (also over the windows), outside a mission
         /// the first one of the main menu / pause menu / campaign screen that is on the screen.</summary>
@@ -94,17 +100,19 @@ namespace AlternativeGameInterface
             }
             if (b != null) { var old = b.Parent as Panel; if (old != null) old.Children.Remove(b); }
             var t = new TextBlock { Text = text, Foreground = new SolidColorBrush(Color.FromArgb(255, 255, 230, 0)), FontSize = 14 };
+            // the window (the ground and the frame) is half transparent: alpha 128 of 255 - NOT the Opacity of the Border, that would dim the text too
             b = new Border
             {
-                Child = t, Background = new SolidColorBrush(Color.FromArgb(190, 20, 20, 20)), BorderBrush = new SolidColorBrush(Color.FromArgb(255, 120, 120, 120)),
+                Child = t, Background = new SolidColorBrush(Color.FromArgb(128, 20, 20, 20)), BorderBrush = new SolidColorBrush(Color.FromArgb(128, 120, 120, 120)),
                 BorderThickness = new Thickness(1), Padding = new Thickness(6, 3, 6, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
                 Cursor = Cursors.SizeAll
             };
             float x, y;
-            string key = d + (mode.Length > 0 ? "." + mode : "");
-            if (!MfPlace(key, out x, out y)) { x = 8f; y = 40f; }
+            string key = d + (mode.Length > 0 ? "." + mode : "");   // display[.view]; the desktop is put in front when the place is read or written
+            _mfKey[d] = key;
+            if (!MfPlace(MfDeskKey(key), out x, out y) && !MfPlace(key, out x, out y)) { x = 8f; y = 40f; }
             b.Margin = new Thickness(x, y, 0, 0); _mfWant[d] = new Point(x, y);
-            Panel.SetZIndex(b, 100000);
+            Panel.SetZIndex(b, 29000);   // BELOW the mods' settings windows (SettingsKit mounts them at 30000), still above the plain HUD content (0)
             if (panel is Grid) { Grid.SetRowSpan(b, 99); Grid.SetColumnSpan(b, 99); }
             bool down = false; Point p0 = new Point(); Thickness m0 = new Thickness();
             b.MouseLeftButtonDown += (o, e) =>
@@ -125,7 +133,7 @@ namespace AlternativeGameInterface
                 if (!down) return;
                 down = false; _mfDrag.Remove(d); b.ReleaseMouseCapture(); e.Handled = true;
                 _mfWant[d] = new Point(b.Margin.Left, b.Margin.Top);
-                MfSavePlace(key, b.Margin.Left, b.Margin.Top);
+                MfSavePlace(MfDeskKey(key), b.Margin.Left, b.Margin.Top);
             };
             panel.Children.Add(b);
             _mfBox[d] = b;
@@ -175,6 +183,30 @@ namespace AlternativeGameInterface
 
         ConfigEntry<string> _monFpsPlaces;
 
+        /// <summary>The active desktop for the counter places (1 while the desktops are not set up).</summary>
+        int MfDesk() { return _setActive == null ? 1 : ActiveDesk(); }
+
+        /// <summary>The full place key: the active desktop in front of the display[.view] key - the place of a counter is kept per desktop.</summary>
+        string MfDeskKey(string baseKey) { return "d" + MfDesk() + "." + baseKey; }
+
+        /// <summary>A desktop switch: the counters jump to the places the new desktop keeps; a counter without one stays where it is (the place is written by the first drag there).</summary>
+        void MfDeskPlaces()
+        {
+            foreach (var kv in _mfBox)
+            {
+                var b = kv.Value;
+                string key;
+                if (b == null || !_mfKey.TryGetValue(kv.Key, out key)) continue;
+                float x, y;
+                if (MfPlace(MfDeskKey(key), out x, out y))
+                {
+                    var m = MfInside(b, x, y);
+                    b.Margin = m; _mfWant[kv.Key] = new Point(m.Left, m.Top);
+                }
+                else _mfWant[kv.Key] = new Point(b.Margin.Left, b.Margin.Top);   // the new desktop has no place yet: the counter stays, the drag writes it
+            }
+        }
+
         bool MfPlace(string d, out float x, out float y)
         {
             x = y = 0f;
@@ -202,7 +234,7 @@ namespace AlternativeGameInterface
             _mfAt = 0f; _mfFrames = 0;
             foreach (var kv in _mfBox)
                 try { var p = kv.Value == null ? null : kv.Value.Parent as Panel; if (p != null) p.Children.Remove(kv.Value); } catch { }
-            _mfBox.Clear(); _mfDrag.Clear();
+            _mfBox.Clear(); _mfKey.Clear(); _mfDrag.Clear();
         }
     }
 }

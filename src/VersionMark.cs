@@ -8,22 +8,38 @@ namespace AlternativeGameInterface
 {
     /// <summary>
     /// ShowGameVersion (2.3.3): the game's own version watermark ("Sea Power v0.9.3-...", SeaPower.VersionWatermark, a TextMeshPro text): as the game
-    /// decides (default), or always shown / hidden, in memory: the game decides it once in VersionWatermark.OnStart (beta branch, or [Debug] ShowVersionWatermark of the
+    /// decides, or always shown / hidden, in memory: the game decides it once in VersionWatermark.OnStart (beta branch, or [Debug] ShowVersionWatermark of the
     /// options ini and of config.ini) and deactivates the object when it is not wanted. A postfix on OnStart puts the option's choice over it;
     /// the option switch and the hook time apply it to the instance there is (Singleton&lt;VersionWatermark&gt;._instance, read without creating one).
-    /// No file is written.
+    /// No file is written. The default was "Game" (2.3.3 - 2.9.2), is "Hide" since 2.10.0: a saved value that is just the earlier
+    /// default ("Game") is switched to the new default once (the technical marker ShowGameVersionMigrated makes it one-time, so a
+    /// "Game" chosen in the settings window is kept).
     /// </summary>
     public partial class AlternativeGameInterfacePlugin
     {
         ConfigEntry<string> _showVersion;   // Game / Show / Hide
+        ConfigEntry<bool> _showVersionMigrated;   // technical: the saved earlier default ("Game") has been switched to the new default ("Hide") once
         static Type _vwType;
 
         void BindVersionMarkConfig()
         {
-            _showVersion = Config.Bind("General", "ShowGameVersion", "Game",
+            _showVersion = Config.Bind("General", "ShowGameVersion", "Hide",
                 new ConfigDescription("The game's version watermark: Game = as the game decides (beta branch or [Debug] ShowVersionWatermark), Show / Hide = always shown / hidden (in memory only; config.ini is not changed).",
                 new AcceptableValueList<string>("Game", "Show", "Hide")));
             _showVersion.SettingChanged += (s, e) => VersionMarkApply(VersionMarkInstance());
+            // a value saved as the earlier default ("Game", 2.3.3 - 2.9.2) becomes the new default ("Hide") once; a value chosen in the settings window is kept
+            try
+            {
+                _showVersionMigrated = Config.Bind("General", "ShowGameVersionMigrated", false,
+                    "Technical: a ShowGameVersion value saved as the earlier default (Game) is switched to the new default (Hide) once.");
+                if (!_showVersionMigrated.Value && _showVersion.Value == "Game")
+                {
+                    _showVersion.Value = "Hide";
+                    Trace("ShowGameVersion: the saved value was the earlier default (Game), now the new default (Hide)");
+                }
+                _showVersionMigrated.Value = true;
+            }
+            catch (Exception e) { Trace("ShowGameVersion migration: " + e.Message); }
         }
 
         void PatchVersionMark(Harmony harmony, Assembly asm)

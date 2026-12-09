@@ -516,14 +516,28 @@ namespace AlternativeGameInterface
                             ((Panel)m.Root).Children.Add(host);
                         }
                         var mm = m.Menu;
+                        // the game's menu keeps the template of its sub menus (HierarchicalDataTemplate for ContextMenuItem: ItemsSource = Items) in its own Resources:
+                        // without it the menu of another display has no sub menus (no arrows)
+                        try
+                        {
+                            int copied = 0;
+                            foreach (var k in menu.Resources.Keys)
+                                if (!mm.Resources.Contains(k)) { mm.Resources[k] = menu.Resources[k]; copied++; }
+                            if (copied > 0) Trace("monitors: context menu: " + copied + " resource(s) of the game's menu copied (sub menu templates)");
+                        }
+                        catch (Exception re) { if (_traceOnce.Add("menures" + re.Message)) Trace("monitors: context menu resources: " + re.Message); }
                         try { if (menu.Style != null) mm.Style = menu.Style; } catch { }
                         try { if (menu.ItemContainerStyle != null) mm.ItemContainerStyle = menu.ItemContainerStyle; } catch { }
                         try { if (menu.ItemTemplate != null) mm.ItemTemplate = menu.ItemTemplate; } catch { }
                         try { if (menu.Template != null) mm.Template = menu.Template; } catch { }
                         menu.IsOpen = false; open = false;
+                        mm.IsOpen = false;
+                        mm.ItemsSource = null;                                  // the containers are made again for every opening
                         mm.ItemsSource = items;
                         mm.IsOpen = true;
-                        Trace("monitors: context menu opened on display " + (m.Index + 1));
+                        int subs = 0, cnt = 0;
+                        try { var en = items as System.Collections.IEnumerable; if (en != null) foreach (var it in en) { cnt++; var sub = Get(it, "Items") as System.Collections.ICollection; if (sub != null && sub.Count > 0) subs++; } } catch { }
+                        Trace("monitors: context menu opened on display " + (m.Index + 1) + ": " + cnt + " item(s), " + subs + " with sub items");
                     }
                 }
                 _mainMenuOpen = open;

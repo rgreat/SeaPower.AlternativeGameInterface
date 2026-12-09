@@ -132,10 +132,14 @@ namespace AlternativeGameInterface
             var sb = new System.Text.StringBuilder();
             foreach (var kv in m) { if (sb.Length > 0) sb.Append(';'); sb.Append(kv.Key).Append('|').Append(kv.Value); }
             _levels.Value = sb.ToString();
+            SaveSoon();
             BringToFront(w, "level", false);
         }
 
         static float Clamp(float v, float lo, float hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+        /// <summary>The config is written a second after the last change (the game may be closed any time; SaveOnConfigSet is off).</summary>
+        void SaveSoon() { _dirty = true; _dirtySince = UnityEngine.Time.unscaledTime; }
 
         void SaveLooks()
         {
@@ -149,6 +153,7 @@ namespace AlternativeGameInterface
                   .Append('|').Append(kv.Value[2] > 0.5f ? '+' : '-');
             }
             _looks.Value = sb.ToString();
+            SaveSoon();
         }
 
         float[] LookOf(object w, bool stored = false)

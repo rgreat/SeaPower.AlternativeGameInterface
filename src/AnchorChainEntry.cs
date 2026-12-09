@@ -8,7 +8,8 @@ using UnityEngine;
 namespace AlternativeGameInterface
 {
     /// <summary>
-    /// Anchor Chain entry point: lets the mod be distributed as a Steam Workshop / StreamingAssets mod
+    /// Anchor Chain entry point (the fallback loader; the main one is R.A.T.S. Keel, which runs the mod as it is):
+    /// lets the mod be distributed as a Steam Workshop / StreamingAssets mod
     /// (a folder with _info.ini + this dll, enabled in the in-game Mods menu).
     /// The same dll also works as a plain BepInEx plugin (BepInEx/plugins) - in that case this class is not used.
     /// </summary>

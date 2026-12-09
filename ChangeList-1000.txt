@@ -1,8 +1,13 @@
-Version 2.9.2
-- Fixed: the Formation Editor window is remembered by default (for an unchanged "Windows to remember" list).
-- Fixed: switching off "Weapon Sonobuoys" in Map Layers now also removes the text of the sonobuoys.
-- Event Log: long lines wrap to the window width (new option, on).
-- Unit Reference: new country drop-down: flags, the number of unit types of the open tab after each name, and a switch at the top of the menu that sorts the list alphabetically or by that number. Several countries can be ticked; a click on a name chooses only that one.
-- Unit Reference tabs: drag to reorder; drag a tab far away from the strip to make it a window that follows the mouse; drag a window by its title onto another one's tabs to dock it back.
-- The opened unit is dropped from the tree again when the window shows another unit and its tab is gone.
+Version 2.10.0
+- Unit Reference tabs: drag to reorder; drag a tab out to make it a window; drag a window onto another's tabs to dock it back.
+- Unit Reference: tick several countries in the country menu.
 - Mod Profiles: a Save button on every profile.
+- Encyclopedia 3D: Test reloads the unit's model and ini files.
+- World View gear opens Alternative Special Effects settings when installed.
+- Fixed: sub menus of the unit's context menu on a second screen.
+- Fixed: camera offset set in the World View look menu could be lost on exit.
+- The game version watermark is hidden by default now.
+- Monitor FPS: a counter's place is kept per desktop; a desktop switch moves the counters to the places of the new desktop.
+- Monitor FPS: the counter's window is half transparent (50 %), the text stays solid.
+- Monitor FPS: the counter is drawn below the mods' settings windows now.
+- Fixed: coloured dashes at the right edge of the loading screen panel on fractional interface scales (2560x1440); the panel is placed on whole screen pixels now, centred in its column.

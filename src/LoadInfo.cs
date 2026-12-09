@@ -61,6 +61,7 @@ namespace AlternativeGameInterface
                     };
                     Grid.SetRow(box, 2); Grid.SetColumn(box, 1);
                     grid.Children.Add(box);
+                    SnapPanelToDevicePixels(box, view);
                     _loadInfoBlock = new WeakReference(box);
                     Trace("loading screen info: line added");
                 }
@@ -112,5 +113,102 @@ namespace AlternativeGameInterface
         {
             return "Alternative Game Interface " + PluginVersion;
         }
+
+        /// <summary>
+        /// 2.10.4: the right edge of the panel showed a 1 px column of junk in OTHER UI's colours (screenshots
+        /// of 2.10.0 - 2.10.2) on a screen whose UI scale has a fraction (2560x1440 = 4/3): the centred panel's
+        /// edges land between the screen's physical pixels, and the game's redraws (the progress bar, the load
+        /// text) leave the fractional edge column painted with whatever was there before - the junk appeared
+        /// only after the first redraws. 2.10.3 stopped relying on the centring at all: HorizontalAlignment
+        /// Left, the size rounded up to whole device pixels, explicit margins - both vertical edges whole pixel
+        /// columns BY CONSTRUCTION, and the junk went away. But the margin counts from the panel's CELL, while
+        /// 2.10.3 centred over the whole grid: the load screen's columns are * | 3* | *, so the panel sat one
+        /// left column (1/5 of the grid) too far right (the user's screenshot of 2.10.3). Now the placement is
+        /// computed inside the cell: the left edge goes to round((cellLeft + (cellW - panelW) * scaleX / 2))
+        /// device pixels - exactly the game's own centring of the snapped panel, rounded - the top edge to the
+        /// device position of the rows above plus the panel's 12 UI gap, rounded; the clip keeps everything
+        /// inside the panel's own edges. Without the scale (an older game build) or without the grid's column
+        /// definitions nothing changes at all.
+        /// </summary>
+        static void SnapPanelToDevicePixels(Border box, UserControl view)
+        {
+            try
+            {
+                var grid = box.Parent as Grid;
+                var st = view == null ? null : view.FindName("LoadScreen_ScaleTransform") as ScaleTransform;
+                double sx = st == null || !(st.ScaleX > 0.0) ? 0.0 : st.ScaleX;
+                double sy = st == null || !(st.ScaleY > 0.0) ? sx : st.ScaleY;
+                if (sx <= 0.0) { Trace("loading screen info: no scale, the panel is not pixel aligned"); return; }
+                var cols = grid == null ? null : grid.ColumnDefinitions;
+                int col = Grid.GetColumn(box);
+                if (cols == null || cols.Count <= col)
+                { Trace("loading screen info: no grid columns, the panel keeps the game's centring"); return; }
+                _panelNatW = -1f; _panelNatH = -1f; _panelPlaced = -1.0; _panelPlacedTop = -1.0;   // a new panel is measured anew
+                _panelBaseTop = box.Margin.Top;   // the 12 UI gap above the panel (set at creation)
+                box.HorizontalAlignment = HorizontalAlignment.Left;   // the placement below is explicit, centring fights it
+                box.SizeChanged += (o, e) =>
+                {
+                    try
+                    {
+                        var b = o as Border;
+                        double w = e.NewSize.Width, h = e.NewSize.Height;
+                        if (b == null || w <= 0.0 || h <= 0.0) return;
+                        if (_panelNatW <= 0f) { _panelNatW = (float)w; _panelNatH = (float)h; }   // the natural (text) size, once
+                        double nw = Math.Ceiling(_panelNatW * sx) / sx, nh = Math.Ceiling(_panelNatH * sy) / sy;
+                        if (Math.Abs(b.Width - nw) > 0.001 || Math.Abs(b.Height - nh) > 0.001)
+                        {
+                            b.Width = (float)nw; b.Height = (float)nh;   // Noesis sizes are float
+                            Trace("loading screen info: the panel snapped to device pixels (" + w.ToString("0.##") + " x " + h.ToString("0.##") + " -> " + nw.ToString("0.##") + " x " + nh.ToString("0.##") + " UI at scale " + sx.ToString("0.###") + ")");
+                        }
+                        b.Clip = new RectangleGeometry(new Rect(0f, 0f, (float)nw, (float)nh));   // nothing beyond the panel's own edges
+                        PlacePanel(b, sx, sy);
+                    }
+                    catch (Exception ex) { Trace("loading screen info snap: " + ex.Message); }
+                };
+                box.LayoutUpdated += (o, e) =>
+                {
+                    try { var b = o as Border; if (b != null && _panelNatW > 0f) PlacePanel(b, sx, sy); }
+                    catch (Exception ex) { Trace("loading screen info snap: " + ex.Message); }
+                };
+                if (grid != null) grid.LayoutUpdated += (o, e) =>
+                {
+                    try { if (_panelNatW > 0f && box.Width > 0f) PlacePanel(box, sx, sy); }
+                    catch (Exception ex) { Trace("loading screen info snap: " + ex.Message); }
+                };
+            }
+            catch (Exception e) { Trace("loading screen info snap: " + e.Message); }
+        }
+
+        /// <summary>Device-pixel placement inside the panel's own cell: explicit margins, centred in the column (see SnapPanelToDevicePixels).</summary>
+        static void PlacePanel(Border b, double sx, double sy)
+        {
+            var grid = b.Parent as Grid;
+            if (grid == null || _panelNatW <= 0f) return;
+            var cols = grid.ColumnDefinitions;
+            int col = Grid.GetColumn(b);
+            if (cols == null || cols.Count <= col) return;
+            double cellL = 0.0, cellW = cols[col].ActualWidth;   // the cell's left edge and width, UI units
+            for (int i = 0; i < col; i++) cellL += cols[i].ActualWidth;
+            if (cellW <= 0.0) return;
+            double nw = Math.Ceiling(_panelNatW * sx) / sx;
+            double x0 = Math.Round((cellL + (cellW - nw) / 2.0) * sx);   // device x of the left edge: the cell-centred position, rounded
+            double rowsH = 0.0;   // device height of the rows above the panel's row
+            var rows = grid.RowDefinitions;
+            if (rows != null && rows.Count >= 2) rowsH = (rows[0].ActualHeight + rows[1].ActualHeight) * sy;
+            double y0 = Math.Round(rowsH + _panelBaseTop * sy);   // device y of the top edge
+            double ml = x0 / sx - cellL, mt = y0 / sy - (rowsH / sy);   // the margins count from the cell, not the grid
+            var m = b.Margin;
+            if (Math.Abs(m.Left - ml) > 0.001 || Math.Abs(m.Top - mt) > 0.001)
+            {
+                b.Margin = new Thickness((float)ml, (float)mt, 0f, 0f);
+                if (_panelPlaced != x0 || _panelPlacedTop != y0)
+                    Trace("loading screen info: the panel placed on device pixels (cell left " + Math.Round(cellL * sx).ToString("0") + ", left " + x0.ToString("0") + ", top " + y0.ToString("0") + " px, cell " + (cellW * sx).ToString("0") + " x " + (grid.ActualHeight * sy).ToString("0") + ", scale " + sx.ToString("0.###") + "/" + sy.ToString("0.###") + ")");
+                _panelPlaced = x0; _panelPlacedTop = y0;
+            }
+        }
+
+        static float _panelNatW = -1f, _panelNatH = -1f;   // the panel's natural (text) size, UI units
+        static double _panelBaseTop = 12.0;                // the panel's own top gap, UI units
+        static double _panelPlaced = -1.0, _panelPlacedTop = -1.0;
     }
 }

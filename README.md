@@ -2,11 +2,11 @@
 
 A Sea Power mod that makes the game's windows smarter (formerly "Smart Windows").
 
-**Version 2.9.2**
+**Version 2.10.0**
 
 Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several monitors, windows that remember their place and state, transparency, a richer interface for missions and campaigns.
 
-### Requires **R.A.T.S. Keel** or **Anchor Chain**
+### Requires **R.A.T.S. Keel** (main) or **Anchor Chain** (fallback)
 
 ## Features
 
@@ -59,20 +59,22 @@ Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several m
 29. Desktop mode: the other monitors work like the main one for windows (Monitor in the window's menu); the compass tape and the map toolbar follow their windows.
 30. Formation Manager (its own settings tab, opened by the window's gear): an optional single click goes to the unit, an optional double click centres the Tactical Display map.
 31. Tactical Display: unit labels on a chosen side, without overlaps (other sides first, then fewer lines); formation names around the formation (with distance and altitude for flights), formation lines, FRND inside the label; Shift + wheel zooms finer. A contact's position ellipse never reaches nearer than the sensor; many sonobuoys shrink and lose their text.
-32. Video options: the Frame Rate Limit slider goes up to 250, with a "Remove frame rate limit" check box; the V-Sync list gets "Adaptive V-Sync" (with several monitors it syncs to the one you choose); an optional FPS counter on every monitor.
+32. Video options: the Frame Rate Limit slider goes up to 250, with a "Remove frame rate limit" check box; the V-Sync list gets "Adaptive V-Sync" (with several monitors it syncs to the one you choose); an optional FPS counter on every monitor (its place is kept per desktop).
+33. Mod Profiles (Mods menu): every saved profile has a Save button next to Load and Delete that overwrites it with the current mod selection and load order.
+34. Encyclopedia (3D): the Test button of the Unit Reference window, pressed for the unit that is already shown, drops the game's ini cache and makes the unit again, so the model and the ini files of the unit and its weapons are read anew.
+35. World View: with Alternative Special Effects installed and ticked, the gear of the window opens its settings; otherwise it opens the settings of the mod used last, else of this one.
 
 ## Compatibility
 
 - Supports Sea Power version 0.9.2 and newer.
-- Loaders: R.A.T.S. Keel or Anchor Chain.
+- Loaders: R.A.T.S. Keel (main) or Anchor Chain (fallback).
 
 ## Install
 
-1. Subscribe to [RATS Keel](https://steamcommunity.com/workshop/filedetails/?id=3835527459) or [Anchor Chain](https://steamcommunity.com/workshop/filedetails/?id=3380210757) and follow instructions on mods page.
+1. Subscribe to [RATS Keel](https://steamcommunity.com/workshop/filedetails/?id=3835527459) (the main loader; [Anchor Chain](https://steamcommunity.com/workshop/filedetails/?id=3380210757) is a fallback) and follow instructions on mods page.
 2. Subscribe to this mod.
 3. Start **Sea Power**.
 4. Enable the mod in the game's **Mod Manager** and press the **Apply** button.
-5. Mod Profiles (Mods menu): every saved profile has a Save button next to Load and Delete that overwrites it with the current mod selection and load order.
 
 ## Usage
 

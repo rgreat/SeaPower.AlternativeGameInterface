@@ -56,14 +56,14 @@ namespace AlternativeGameInterface
             var on = new Border { Padding = new Thickness(4f, 3f, 4f, 3f), Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0)), Child = tb };
             on.MouseEnter += (s, e) => on.Background = new SolidColorBrush(Color.FromRgb(62, 69, 79));
             on.MouseLeave += (s, e) => on.Background = new SolidColorBrush(Color.FromArgb(0, 0, 0, 0));
-            on.PreviewMouseLeftButtonDown += (s, e) => { e.Handled = true; _camOn.Value = !_camOn.Value; SettingsWindow.Forget(_camOn); showOn(); };
+            on.PreviewMouseLeftButtonDown += (s, e) => { e.Handled = true; _camOn.Value = !_camOn.Value; SaveSoon(); SettingsWindow.Forget(_camOn); showOn(); };
             body.Children.Add(on);
             Action refresh;
             var pad = SettingsWindow.Pad(() => _camX.Value, () => _camY.Value, (x, y) =>
             {
-                _camX.Value = x; _camY.Value = y;
+                _camX.Value = x; _camY.Value = y; SaveSoon();
                 SettingsWindow.Forget(_camX); SettingsWindow.Forget(_camY);
-                if (!_camOn.Value) { _camOn.Value = true; SettingsWindow.Forget(_camOn); showOn(); }   // moving the dot means: shift
+                if (!_camOn.Value) { _camOn.Value = true; SaveSoon(); SettingsWindow.Forget(_camOn); showOn(); }   // moving the dot means: shift
             }, 0.5f, 25f, out refresh);
             pad.Margin = new Thickness(0f, 2f, 0f, 0f);
             body.Children.Add(pad);

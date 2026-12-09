@@ -147,6 +147,7 @@ namespace AlternativeGameInterface
                 Add(TFiles, "Save and load", p._pickerTall, 'b', "File picker without a height limit", "");
                 Add(TFiles, "Save and load", p._dblOpen, 'b', "Double click opens a file or scenario", "");
                 Add(TFiles, "Mods", p._modCreateFill, 'b', "Fill in Create Mod", "Update Existing");
+                Add(TFiles, "Mods", p._profileSave, 'b', "Save button in Mod Profiles", "");
                 Add(TFiles, "Backgrounds", p._realPhotos, 'b', "Real photos as backgrounds", "");
                 Add(TFiles, "Backgrounds", p._modBackgrounds, 'm', "Background pictures", "");
                 Add(TFiles, "Backgrounds", p._menuBg, 'm', "Main menu background", "");
@@ -195,6 +196,7 @@ namespace AlternativeGameInterface
                 Add(TRef, "Window and tree", p._treeScroll, 'b', "Scroll to the selected unit", "");
                 Add(TRef, "Window and tree", p._earliest, 'b', "Class click: earliest variant", "");
                 Add(TRef, "Window and tree", p._keepOpened, 'b', "Keep the opened unit in the tree", "");
+                Add(TRef, "Window and tree", p._testReload, 'b', "Encyclopedia: Test reloads the unit", "");
                 Add(TRef, "Window and tree", p._treeWheel, 'b', "Wheel only over the tree", "");
                 Add(TRef, "Search and help", p._searchOn, 'b', "Remember search panel", "");
                 Add(TRef, "Search and help", p._hideCountries, 'b', "Hide countries with no results", "");
