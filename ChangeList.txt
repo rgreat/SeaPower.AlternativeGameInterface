@@ -11,6 +11,8 @@ Version 2.10.0
 - Monitor FPS: the place of a frame counter is kept for every desktop separately (the display and, on the main monitor, the view still matter too): a switch to another desktop puts the counters to the places kept for it, and a counter dragged on a desktop keeps its own place there. Places saved by the older versions are used until the counter is dragged once.
 - Monitor FPS: the counter's window is half transparent now - the ground and the frame at 50 %, the text stays solid.
 - Monitor FPS: the counter is drawn below the settings windows of the mods now (before, it floated above them).
+- The settings window: a key option is a button now, not a text box to type the key's name into: click it and press the wanted key, with Ctrl / Shift / Alt held for a combination (it is taken at once and shown on the button; a modifier pressed alone only shows what is held so far); Esc takes the pick back, Backspace / Delete mean "no key".
+- World View key: combinations work now - the modifiers picked in the settings (Ctrl / Shift / Alt) are required exactly, and any other combination of them blocks the key (with e.g. Ctrl+Shift+Insert chosen, Insert alone or Ctrl+Insert does nothing). The game-conflict check stays on the base key as before.
 - Fixed: the panel with the mod's name and version on the loading screen could show a 1 px column of coloured dashes along its right edge on screens where the interface scale is not a whole number (for example 2560x1440); the panel is placed on whole screen pixels by explicit margins now, centred in its column as before.
 
 Version 2.9.2

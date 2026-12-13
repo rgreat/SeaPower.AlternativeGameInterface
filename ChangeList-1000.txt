@@ -7,7 +7,5 @@ Version 2.10.0
 - Fixed: sub menus of the unit's context menu on a second screen.
 - Fixed: camera offset set in the World View look menu could be lost on exit.
 - The game version watermark is hidden by default now.
-- Monitor FPS: a counter's place is kept per desktop; a desktop switch moves the counters to the places of the new desktop.
-- Monitor FPS: the counter's window is half transparent (50 %), the text stays solid.
-- Monitor FPS: the counter is drawn below the mods' settings windows now.
-- Fixed: coloured dashes at the right edge of the loading screen panel on fractional interface scales (2560x1440); the panel is placed on whole screen pixels now, centred in its column.
+- Monitor FPS: counter places are kept per desktop (a switch moves them to the places of the new desktop); the window is half transparent (50 %), the text stays solid; the counter draws below the mods' settings windows.
+- Fixed: coloured dashes at the right edge of the loading screen panel on fractional interface scales; the panel is placed on whole screen pixels now, centred in its column.

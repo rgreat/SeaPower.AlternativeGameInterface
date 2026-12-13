@@ -13,7 +13,7 @@ namespace AlternativeGameInterface
         /// The settings window, opened by the gear in the title bar of a remembered window. Built and styled as the settings window
         /// of Alternative Damage Model: own dark window (title bar to drag, ✕), tabs, a card with grouped rows - label with a yellow
         /// dot when the value was changed in the window and is not applied yet, editor (− / text box / + with step and limits, check box,
-        /// text, an editable list of windows), the default, ↺ to it -, a help pane, resizing by the edges. Works on a copy: Apply / OK store and apply the changes, Cancel / ✕ drop them.
+        /// text, a key button that takes the pressed key, an editable list of windows), the default, ↺ to it -, a help pane, resizing by the edges. Works on a copy: Apply / OK store and apply the changes, Cancel / ✕ drop them.
         /// The Unit Reference / Unit Status tabs are shown only when the window is opened from such a window.
         /// While a text box has the keyboard, the game's hot keys are off (InputHandler.typingActive).
         /// </summary>
@@ -124,7 +124,10 @@ namespace AlternativeGameInterface
 
                 Add(TMap, "Desktop mode", p._windowedMap, 'b', "Enable desktop mode", "free move and size");
                 Add(TMap, "Desktop mode", p._deskCount, 'f', "Number of desktops", "2 - 5", 1f, 2f, 5f);
-                Add(TMap, "Desktop mode", p._wvKey, 'k', "World View on / off key", "Insert by default");
+                Add(TMap, "Desktop mode", p._wvKey, 'k', "World View on / off key", "click, then press the key");
+                Add(TMap, "Desktop mode", p._wvKeyMods, 'k', "World View key modifiers", "");
+                Fields[Fields.Count - 1].Hidden = true;                      // the modifiers of the key (its Pair): no row of its own
+                Fields[Fields.Count - 2].Pair = Fields[Fields.Count - 1];
                 Add(TMap, "Desktop mode", p._useMonitors, 'b', "Other monitors for windows", "Monitor in the window's menu");
 
                 Add(TMission, "In Mission", p._soundReload, 'b', "No errors when loading a save", "");
@@ -371,6 +374,7 @@ namespace AlternativeGameInterface
 
             public static void Close()
             {
+                KeyCaptureStop();
                 if (P != null) P.SetTyping(false, null);
                 _f.Unmount();
                 _f.Root = null; _body = null; _help = null; _status = null; _commitFocused = null; _showAllButton = null; _tabScroll = null; _bodyScroll = null;
@@ -570,6 +574,7 @@ namespace AlternativeGameInterface
             static void Cancel()
             {
                 Rgreat.Hub.SettingsHub.DiscardOthers(SelfId);   // the edits kept in the other mods' windows are dropped too
+                KeyCaptureStop();
                 if (_f.Root != null) Trace("settings window: closed (Cancel / X / discarded)");
                 _pending.Clear();
                 _resets.Clear();
@@ -836,7 +841,7 @@ namespace AlternativeGameInterface
 
             static Button BackButton(Field f, Action refresh, Action mark)
             {
-                return SmallButton("↺", Loc.T("tip.default"), () => { Set(f, f.Entry.DefaultValue); refresh(); mark(); });
+                return SmallButton("↺", Loc.T("tip.default"), () => { Set(f, f.Entry.DefaultValue); if (f.Kind == 'k' && f.Pair != null) Set(f.Pair, f.Pair.Entry.DefaultValue); refresh(); mark(); });
             }
 
             static FrameworkElement Row(Field f)
@@ -846,7 +851,7 @@ namespace AlternativeGameInterface
                 var mark = Label(g, f);
                 Action refresh;
                 if (f.Kind == 'p') return PadRow(f);
-                FrameworkElement editor = f.Kind == 'a' ? ActionEditor(f, out refresh) : f.Kind == 'b' ? BoolEditor(f, mark, out refresh) : f.Kind == 'f' ? NumberEditor(f, mark, out refresh) : f.Kind == 'l' ? LanguageEditor(f, mark, out refresh) : f.Kind == 'm' ? ChoiceEditor(f, mark, out refresh) : f.Kind == 'd' ? DisplayEditor(f, mark, out refresh) : TextEditor(f, mark, out refresh);
+                FrameworkElement editor = f.Kind == 'a' ? ActionEditor(f, out refresh) : f.Kind == 'b' ? BoolEditor(f, mark, out refresh) : f.Kind == 'f' ? NumberEditor(f, mark, out refresh) : f.Kind == 'l' ? LanguageEditor(f, mark, out refresh) : f.Kind == 'm' ? ChoiceEditor(f, mark, out refresh) : f.Kind == 'd' ? DisplayEditor(f, mark, out refresh) : f.Kind == 'k' ? KeyEditor(f, mark, out refresh) : TextEditor(f, mark, out refresh);
                 Grid.SetColumn(editor, 1);
                 g.Children.Add(editor);
 
@@ -1111,6 +1116,120 @@ namespace AlternativeGameInterface
                 show();
                 refresh = show;
                 return sp;
+            }
+
+            // ------------------------------------------------------------ the key options
+
+            static Field _keyCap;         // the key option armed for a press (kind 'k'), null = none
+            static TextBlock _keyCapLab;      // the armed button's label: the prompt, or the modifiers held so far
+            static Action _keyCapShow;    // restores the armed button's text (the binding)
+            static Action _keyCapMark;    // the yellow dot of the armed row
+            static UnityEngine.KeyCode[] _keyCodes;   // the keys a binding can take (the keyboard: no mouse / joystick / None)
+
+            static UnityEngine.KeyCode[] KeyCodes
+            {
+                get
+                {
+                    if (_keyCodes == null)
+                    {
+                        var ks = new List<UnityEngine.KeyCode>();
+                        foreach (UnityEngine.KeyCode k in Enum.GetValues(typeof(UnityEngine.KeyCode)))
+                        {
+                            var n = k.ToString();
+                            if (n == "None" || n.StartsWith("Mouse") || n.StartsWith("Joystick")) continue;   // the keyboard only
+                            ks.Add(k);
+                        }
+                        _keyCodes = ks.ToArray();
+                    }
+                    return _keyCodes;
+                }
+            }
+
+            /// <summary>A key option: a button with the binding; a click arms it and the next key (or combination, with Ctrl / Shift / Alt
+            /// held) pressed on the keyboard is taken; Esc takes the pick back, Backspace / Delete mean "no key". The field is a KeyCode
+            /// entry; its Pair (kind 'k', hidden) keeps the modifiers, "Ctrl+Shift"-style.</summary>
+            static FrameworkElement KeyEditor(Field f, Action mark, out Action refresh)
+            {
+                var sp = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+                var lab = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
+                var b = new Button { Content = lab, Width = 110f, Height = 24f, Padding = new Thickness(2f, 0f, 2f, 0f),
+                                     HorizontalContentAlignment = HorizontalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center };
+                Action show = () =>
+                {
+                    var mods = f.Pair == null ? "" : Convert.ToString(Get(f.Pair), CultureInfo.InvariantCulture);
+                    lab.Text = AlternativeGameInterfacePlugin.KeyBindingText((UnityEngine.KeyCode)Get(f), mods);
+                };
+                b.Click += (o, e) => { try { KeyCaptureArm(f, mark, lab, show); } catch (Exception ex) { Trace("key capture: " + ex.Message); } };
+                sp.Children.Add(b);
+                if (!string.IsNullOrEmpty(f.Unit)) { var u = Text(UnitOf(f), CDim, 12f); u.Margin = new Thickness(8f, 0f, 0f, 0f); sp.Children.Add(u); }
+                show();
+                refresh = show;
+                return sp;
+            }
+
+            static void KeyCaptureArm(Field f, Action mark, TextBlock lab, Action show)
+            {
+                if (ReferenceEquals(_keyCap, f)) { KeyCaptureStop(); show(); return; }   // armed and clicked again: the pick is taken back
+                KeyCaptureStop();
+                _keyCap = f; _keyCapLab = lab; _keyCapShow = show; _keyCapMark = mark;
+                lab.Text = Loc.Or("val.keypress", "Press a key…");
+                AlternativeGameInterfacePlugin.KeyCapturing = true;
+                if (P != null) P.SetTyping(true, null);   // the game's keys are off while the key is picked
+            }
+
+            static void KeyCaptureStop()
+            {
+                if (_keyCap == null) return;
+                _keyCap = null; _keyCapLab = null; _keyCapShow = null; _keyCapMark = null;
+                AlternativeGameInterfacePlugin.KeyCapturing = false;
+                if (P != null) P.SetTyping(false, null);
+            }
+
+            /// <summary>The armed key button takes the next key pressed (per frame, from Unity's input: the game's own keys are off
+            /// while the pick lasts, InputHandler.typingActive). A modifier key alone only shows the modifiers held so far; Esc takes
+            /// the pick back; Backspace / Delete give "no key".</summary>
+            internal static void KeyCaptureStep()
+            {
+                if (_keyCap == null) return;
+                if (_f.Root == null) { KeyCaptureStop(); return; }   // the window is gone
+                var codes = KeyCodes;
+                for (int i = 0; i < codes.Length; i++)
+                {
+                    UnityEngine.KeyCode k;
+                    try { if (!UnityEngine.Input.GetKeyDown(codes[i])) continue; k = codes[i]; }
+                    catch { continue; }
+                    if (k == UnityEngine.KeyCode.Escape) { var s = _keyCapShow; KeyCaptureStop(); if (s != null) s(); return; }
+                    if (k == UnityEngine.KeyCode.Backspace || k == UnityEngine.KeyCode.Delete) { KeyCaptureTake(UnityEngine.KeyCode.None); return; }
+                    if (k == UnityEngine.KeyCode.LeftControl || k == UnityEngine.KeyCode.RightControl || k == UnityEngine.KeyCode.LeftShift || k == UnityEngine.KeyCode.RightShift ||
+                        k == UnityEngine.KeyCode.LeftAlt || k == UnityEngine.KeyCode.RightAlt)
+                    {
+                        var held = HeldMods();
+                        if (_keyCapLab != null) _keyCapLab.Text = held.Length == 0 ? Loc.Or("val.keypress", "Press a key…") : held + "+…";
+                        return;   // a modifier alone: wait for the key of the combination
+                    }
+                    KeyCaptureTake(k);
+                    return;
+                }
+            }
+
+            static string HeldMods()
+            {
+                return AlternativeGameInterfacePlugin.KeyModsString(
+                    UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftControl) || UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightControl),
+                    UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftShift) || UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightShift),
+                    UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftAlt) || UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightAlt));
+            }
+
+            static void KeyCaptureTake(UnityEngine.KeyCode k)
+            {
+                var f = _keyCap; var mk = _keyCapMark; var show = _keyCapShow;
+                if (f == null) return;
+                var mods = HeldMods();
+                KeyCaptureStop();                        // the pick is over, the game's keys are back, then the change
+                Set(f, k);
+                if (f.Pair != null && f.Pair.Kind == 'k') Set(f.Pair, mods);
+                if (mk != null) mk();
+                if (show != null) show();                // the button shows the binding again
             }
 
             // ------------------------------------------------------------ window lists

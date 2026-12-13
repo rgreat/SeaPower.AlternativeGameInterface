@@ -122,6 +122,7 @@ namespace AlternativeGameInterface
                 _setActive.Value = next;
                 bool fresh = string.IsNullOrEmpty(_deskSlot[next].Value);
                 ApplySet(fresh ? PresetSet(next) : _deskSlot[next].Value);      // an empty slot: the mod's built-in arrangement of that desktop
+                try { System.AppDomain.CurrentDomain.SetData("rgreat.desk.switch.v1", Environment.TickCount); } catch { }   // for ADM: re-arm the DC system tooltips (a tooltip open while the windows move under the mouse can stick and stop showing)
                 Config.Save();
                 Trace("desktop " + next + " of " + DeskCount() + (fresh ? " (the built-in arrangement, the first time)" : ""));
             }

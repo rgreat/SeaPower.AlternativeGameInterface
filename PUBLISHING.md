@@ -1,6 +1,17 @@
 # Alternative Game Interface: сборка, проверка и выкладка в Steam Workshop
 
-> Preparing a release (version, change lists, README, translations, build, commit rules)? Read the Sea Power project doc `claude/release-howto.md` first (also: `claude/steam-workshop.md` for the Workshop ids and how to check what is published).
+> Preparing a release (version, change lists, README, translations, build, commit rules)? Read the Sea Power project doc `release-howto.md` first (also: `steam-workshop.md` for the Workshop ids and how to check what is published).
+
+## Steam Workshop
+
+- Предмет **Alternative Game Interface**, Workshop id **3813683442**:
+  https://steamcommunity.com/sharedfiles/filedetails/?id=3813683442 (в коллекции «Alternatives», 3830363828).
+  Предмет уже создан — обновление только через **Update Existing**, новый предмет не создавать
+  (§4 ниже — историческая инструкция самой первой выкладки).
+- Опубликовано: версия **2.10.0** (обновлён 2026-12-12 15:09 UTC, содержимое 220 758 055 байт — размер в
+  основном от статичных `ui/backgrounds/`). Релиз владельца 2026-12-12 — версии хаба и Workshop совпадают.
+- Проверка опубликованного — только скачиванием предмета с принудительно отключённым кэшем (правило и
+  механика — `steam-workshop.md`).
 
 ## 0. Переименование (было «Window Memory»)
 
@@ -38,8 +49,14 @@ AlternativeGameInterface/                 <- проект (хранится у �
    ├─ _info.ini                       <- название/описание в менеджере модов + версия игры
    ├─ AlternativeGameInterface.dll                <- плагин
    ├─ thumbnail.jpg                   <- картинка для Workshop (JPEG 512x512; лимит Steam < 1 МБ)
+   ├─ ui/backgrounds/                 <- 81 фон загрузки (PNG, ~209 МБ): статичные файлы, см. ниже
    └─ README.md                       <- описание для пользователей (пишете сами)
 ```
+
+Файлы `Release/ui/backgrounds/` (81 фон загрузки, ~209 МБ) **статичны**: их не обрабатывают (не сжимают, не перегенерируют,
+не переименовывают) и в zip-выгрузки из чата они **не включаются** — каноном считается копия в этом репозитории,
+возить 210 МБ статики с каждым экспортом не нужно. Выкладка в Workshop владельцем идёт из `Release/` целиком, фоны
+уходят в мод как раньше.
 
 В StreamingAssets папка мода должна называться **`AlternativeGameInterface`**, а не `Release`: по имени этой папки игра хранит
 галочку мода в `usersettings.ini`, и по нему же мод проверяет, включён ли он в меню **Mods**.

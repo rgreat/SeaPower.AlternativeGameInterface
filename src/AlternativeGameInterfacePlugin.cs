@@ -3276,6 +3276,7 @@ namespace AlternativeGameInterface
             MapToolbarStep(now);
             WindowSetsStep();
             WorldViewKeyStep();
+            SettingsWindow.KeyCaptureStep();   // the armed key button of the settings window takes the next key pressed
             pm = Prof.Lap(Prof.Misc, pm);
             long pl = pm;
             for (int i = _tracked.Count - 1; i >= 0; i--)
