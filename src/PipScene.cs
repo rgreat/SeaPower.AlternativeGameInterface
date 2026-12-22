@@ -35,9 +35,12 @@ namespace AlternativeGameInterface
             _pipSource = cm.GetMethod("IsPipSource", all);
             _pipImage = cm.GetMethod("GetPipImage", all);
             _pipDownsample = blit.GetMethod("Downsample", all);
-            if (_pipInstance == null || _pipInstanceExists == null || _pipActive == null || _pipSource == null || _pipImage == null) { Trace("CameraManager members not found: HidePipScene not available"); return; }
+            if (_pipInstance == null || _pipInstanceExists == null || _pipActive == null || _pipImage == null) { Trace("CameraManager members not found: HidePipScene not available"); return; }
+            // beta 0.9.3 b261216: CameraManager.IsPipSource(Camera) is gone - the game enables the blit component of the source
+            // camera itself instead (UpdatePipBlits: main vs particle camera), so an enabled blit == this camera is the pip source.
+            // Release still has IsPipSource; both are handled below, one dll for both game branches.
             TryPatch(harmony, m, "PipSceneBlitPrefix", "PipSceneBlitPostfix", null);
-            Trace("patched BlitToPipImage.OnRenderImage (HidePipScene)");
+            Trace(_pipSource != null ? "patched BlitToPipImage.OnRenderImage (HidePipScene)" : "patched BlitToPipImage.OnRenderImage (HidePipScene, beta b261216: no IsPipSource, blit.enabled gate)");
         }
 
         /// <summary>This camera now is the source of the World View picture and the picture is being made.</summary>
@@ -49,7 +52,11 @@ namespace AlternativeGameInterface
             cm = _pipInstance.GetValue(null, null);
             if (cm == null || !(bool)_pipActive.Invoke(cm, null)) return false;
             var cam = ((Component)inst).GetComponent<Camera>();
-            return cam != null && (bool)_pipSource.Invoke(cm, new object[] { cam });
+            if (cam == null) return false;
+            if (_pipSource != null) return (bool)_pipSource.Invoke(cm, new object[] { cam });
+            // beta 0.9.3 b261216: no IsPipSource - the game gates OnRenderImage by the blit's own enabled flag
+            // (CameraManager.UpdatePipBlits), so a running blit is by definition the source camera's blit.
+            return inst is Behaviour b && b.enabled;
         }
 
         // To the screen itself (destination null) the game's own blit is skipped after the copy into the picture: the rectangle keeps what the

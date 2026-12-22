@@ -100,12 +100,14 @@ namespace AlternativeGameInterface
 
         // ---------------------------------------------------------------- the tab host
 
-        /// <summary>The Unit Reference window (with a tree) that takes new tabs, or null.</summary>
+        /// <summary>The Unit Reference window (with a tree) that takes new tabs, or null. It must be on the screen that is up now: a Unit Reference
+        /// opened in the main menu keeps its tree alive after the menu is gone (the game does not unload it, IsVisible stays true), so IsOnScreen
+        /// alone took it for a live host in missions too - the new units became its tabs and no window was drawn (bug report 2026-12-18).</summary>
         object RefTabHost(out object vm)
         {
             vm = null;
             var w = _refHostWin == null ? null : _refHostWin.Target;
-            if (w == null || !IsOnScreen(w)) return null;
+            if (w == null || !IsOnScreen(w) || !IsOfCurrentScreen(w)) return null;
             vm = InfoViewModel(w);
             if (vm == null || !GetB(vm, "ToggleTreeCommandVisible")) { vm = null; return null; }
             return w;
@@ -125,6 +127,28 @@ namespace AlternativeGameInterface
         {
             for (int i = 0; i < st.Entries.Count; i++) if (SamePage(st.Entries[i], entry)) return i;
             return -1;
+        }
+
+        /// <summary>The visual root of the screen that is up now (WindowHostManager.CurrentHost.AssociatedObject), or null - no host to ask yet.</summary>
+        DependencyObject CurrentHostRoot()
+        {
+            try
+            {
+                var h = CurrentHostObj();
+                return h == null ? null : Get(h, "AssociatedObject") as DependencyObject;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>Whether the window belongs to the screen that is up now: the current host's root is among its visual ancestors. The game routes
+        /// OpenWindowCommand by the target view's host, so tabs are routed the same way; without a host to ask (early in a load) the old check stands.</summary>
+        bool IsOfCurrentScreen(object w)
+        {
+            var root = CurrentHostRoot();
+            if (root == null) return true;
+            for (DependencyObject p = w as DependencyObject; p != null; p = VisualTreeHelper.GetParent(p))
+                if (ReferenceEquals(p, root)) return true;
+            return false;
         }
 
         /// <summary>Adds the unit to the strip (once) and shows it.</summary>
@@ -283,7 +307,7 @@ namespace AlternativeGameInterface
                 if (!_refTabs.Value) return;
                 st = RefTabsByVm.GetOrCreateValue(vm);
             }
-            if (_refHostWin == null || _refHostWin.Target == null || !IsOnScreen(_refHostWin.Target)) _refHostWin = new WeakReference(w);
+            if (_refHostWin == null || _refHostWin.Target == null || !IsOnScreen(_refHostWin.Target) || !IsOfCurrentScreen(_refHostWin.Target)) _refHostWin = new WeakReference(w);
             WeakReference vr;
             var view = InfoViewByWindow.TryGetValue(w, out vr) ? vr.Target as UserControl : null;
             if (view == null) return;
@@ -531,7 +555,7 @@ namespace AlternativeGameInterface
             foreach (var t in _tracked)
             {
                 var o = t.Ref.Target as FrameworkElement;
-                if (o == null || ReferenceEquals(o, dragged) || !IsOnScreen(o)) continue;
+                if (o == null || ReferenceEquals(o, dragged) || !IsOnScreen(o) || !IsOfCurrentScreen(o)) continue;
                 var vm = InfoViewModel(o);
                 if (vm == null || !GetB(vm, "ToggleTreeCommandVisible")) continue;
                 RefTabState st;
@@ -637,7 +661,7 @@ namespace AlternativeGameInterface
             {
                 var target = _dockHover == null ? null : _dockHover.Target;
                 RefDockClear();
-                if (target != null && IsOnScreen(target) && IsOnScreen(w)) RefDockInto(w, target);
+                if (target != null && IsOnScreen(target) && IsOfCurrentScreen(target) && IsOnScreen(w)) RefDockInto(w, target);
             }
             catch (Exception e) { Trace("reference dock: " + e.Message); }
         }

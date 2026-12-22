@@ -45,7 +45,7 @@ namespace AlternativeGameInterface
     public partial class AlternativeGameInterfacePlugin : BaseUnityPlugin
     {
         public const string PluginGuid = "com.rgreat.seapower.alternativegameinterface";
-        public const string PluginVersion = "2.10.0"; // also <Version> in AlternativeGameInterface.csproj
+        public const string PluginVersion = "3.0.0"; // also <Version> in AlternativeGameInterface.csproj
         const string OldGuid = "com.rgreat.seapower.windowmemory"; // the mod was called "Window Memory" before
         const string SwGuid = "com.rgreat.seapower.smartwindows";   // ... and "Smart Windows" after that (renamed to Alternative Game Interface)
 
@@ -403,7 +403,7 @@ namespace AlternativeGameInterface
                 Logger.LogWarning("The old 'Window Memory' plugin is still installed: delete SeaPowerWindowMemory.dll from BepInEx/plugins, two copies conflict.");
 
             _windows = Config.Bind("General", "WindowPatterns",
-                "News,Tactical Display,World View,Unit Reference*,Unit Status*,Event Log,Formation Manager,Task Force Builder,Weapon Reference,Sensor Reference,Standing Orders,FORMATION EDITOR",
+                "News,Tactical Display,World View,Unit Reference*,Unit Status*,Event Log,Formation Manager,Task Force Builder,Weapon Reference,Sensor Reference,Standing Orders,FORMATION EDITOR,Notifications list,CreateMod*",
                 "Comma-separated names of the windows to remember. Case-insensitive, spaces are ignored when comparing " +
                 "('Unit Status*' also matches 'UnitStatusView'), '*' matches any text (also nothing). " +
                 "A pattern is compared with the window's name, header text, content type and view-model type and must " +
@@ -414,10 +414,13 @@ namespace AlternativeGameInterface
             {
                 string cur = ((_windows.Value ?? "").Replace(" ", "")).ToLowerInvariant();
                 const string oldA = "News,Tactical Display,World View,Unit Reference*,Unit Status*,Event Log,Formation Manager,Task Force Builder,Weapon Reference";
-                if (cur == oldA.Replace(" ", "").ToLowerInvariant() || cur == (oldA + ",Sensor Reference").Replace(" ", "").ToLowerInvariant())
+                const string oldB = oldA + ",Sensor Reference,Standing Orders,FORMATION EDITOR";
+                const string oldC = oldB + ",Notifications list";
+                if (cur == oldA.Replace(" ", "").ToLowerInvariant() || cur == (oldA + ",Sensor Reference").Replace(" ", "").ToLowerInvariant() ||
+                    cur == oldB.Replace(" ", "").ToLowerInvariant() || cur == oldC.Replace(" ", "").ToLowerInvariant())
                 {
                     _windows.Value = (string)_windows.DefaultValue;
-                    Trace("WindowPatterns: the saved list was an earlier default, now the current default (Standing Orders, Formation Editor added)");
+                    Trace("WindowPatterns: the saved list was an earlier default, now the current default (Notifications list, Create Mod added)");
                 }
             }
             catch (Exception e) { Trace("WindowPatterns migration: " + e.Message); }

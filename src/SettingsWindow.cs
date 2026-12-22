@@ -150,6 +150,7 @@ namespace AlternativeGameInterface
                 Add(TFiles, "Save and load", p._pickerTall, 'b', "File picker without a height limit", "");
                 Add(TFiles, "Save and load", p._dblOpen, 'b', "Double click opens a file or scenario", "");
                 Add(TFiles, "Mods", p._modCreateFill, 'b', "Fill in Create Mod", "Update Existing");
+                Add(TFiles, "Mods", p._modCreateFit, 'b', "Fit Change Log and Description", "30 % cap, vertical scrollbars");
                 Add(TFiles, "Mods", p._profileSave, 'b', "Save button in Mod Profiles", "");
                 Add(TFiles, "Backgrounds", p._realPhotos, 'b', "Real photos as backgrounds", "");
                 Add(TFiles, "Backgrounds", p._modBackgrounds, 'm', "Background pictures", "");

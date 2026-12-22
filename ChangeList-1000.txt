@@ -1,11 +1,5 @@
-Version 2.10.0
-- Unit Reference tabs: drag to reorder; drag a tab out to make it a window; drag a window onto another's tabs to dock it back.
-- Unit Reference: tick several countries in the country menu.
-- Mod Profiles: a Save button on every profile.
-- Encyclopedia 3D: Test reloads the unit's model and ini files.
-- World View gear opens Alternative Special Effects settings when installed.
-- Fixed: sub menus of the unit's context menu on a second screen.
-- Fixed: camera offset set in the World View look menu could be lost on exit.
-- The game version watermark is hidden by default now.
-- Monitor FPS: counter places are kept per desktop (a switch moves them to the places of the new desktop); the window is half transparent (50 %), the text stays solid; the counter draws below the mods' settings windows.
-- Fixed: coloured dashes at the right edge of the loading screen panel on fractional interface scales; the panel is placed on whole screen pixels now, centred in its column.
+Version 3.0.0
+- Notifications list (game beta b261216): the button by the time panel follows it and can be dragged by itself; the window is remembered.
+- Create Mod window: remembered by the mod; its Change Log stops at 30 % of the window's height and the Change Log / Description boxes scroll instead of pushing the form out of the window.
+- Fixed: the menu's Unit Reference took the tabs of missions (no window appeared).
+- Fixed: the World View picture's camera rectangle came back on the game beta.

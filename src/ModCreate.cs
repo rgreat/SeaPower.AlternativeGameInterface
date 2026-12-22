@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using BepInEx.Configuration;
 using HarmonyLib;
 using UnityEngine;
@@ -12,26 +13,129 @@ namespace AlternativeGameInterface
     /// Create Mod window (Mods menu): with "Update Existing" and a Workshop item chosen, Pick Folder and Pick Image are filled in at once - the folder
     /// of the mod in StreamingAssets (a top-level folder with an _info.ini whose name is the item's title, or whose folder name is the title without spaces)
     /// and its picture (thumbnail.jpg / .png, up to the game's 1 MB limit).
+    ///
+    /// ModCreateFit: the game's form lets the Change Log box grow with its text without a limit (its row is 'Auto'), a long log pushes the rows below it
+    /// (Required Workshop IDs, Engagement presets, Submit) out of the window - the boxes cannot be scrolled either (the game's TextBox template keeps the
+    /// inner scrollviewer without the scroll properties). Here: the Change Log box stops at 30 % of the window's height (kept while the window is resized,
+    /// the window itself is remembered by the mod) and the Change Log / Mod Description boxes get a vertical scrollbar when their text does not fit.
     /// </summary>
     public partial class AlternativeGameInterfacePlugin
     {
         ConfigEntry<bool> _modCreateFill;
+        ConfigEntry<bool> _modCreateFit;
         static FieldInfo _mcPreviewPath;
+        McFitHandler _mcFitHandler;
+        /// <summary>Windows of the Create Mod form that already have their Change Log box: window -> the box.</summary>
+        static readonly ConditionalWeakTable<object, object> McFitBoxes = new ConditionalWeakTable<object, object>();
+        /// <summary>Create Mod views already set up (a view whose window was not attached yet is tried again at its Loaded).</summary>
+        static readonly ConditionalWeakTable<object, object> McFitDone = new ConditionalWeakTable<object, object>();
 
         void BindModCreateConfig()
         {
             _modCreateFill = Config.Bind("General", "ModCreateFill", true,
                 "Create Mod window: with Update Existing, choosing a Workshop item fills in Pick Folder (the mod's folder in StreamingAssets) and Pick Image (its thumbnail.jpg).");
+            _modCreateFit = Config.Bind("General", "ModCreateFit", true,
+                "Create Mod window: the Change Log box stops at 30 % of the window's height (it follows the window when it is resized) and the Change Log / Mod " +
+                "Description boxes scroll vertically when their text is longer than the box. Without it the game's boxes grow with the text and push the rows " +
+                "below out of the window. Applies to the windows opened after the switch.");
         }
 
         void HookModCreate(Harmony harmony, Assembly asm)
         {
+            var v = asm.GetType("SeapowerUI.CreateModMenuView");
+            var ctor = v == null ? null : v.GetConstructor(Type.EmptyTypes);
+            if (ctor != null) { harmony.Patch(ctor, postfix: Hm("ModCreateViewCreated")); Trace("patched CreateModMenuView..ctor"); }
+            else Trace("CreateModMenuView not found: ModCreateFit is not available");
+
             var t = asm.GetType("SeapowerUI.ViewModels.CreateModMenuViewModel");
             var p = t == null ? null : t.GetProperty("SelectedUserCreatedMod", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             var set = p == null ? null : p.GetSetMethod(true);
             _mcPreviewPath = t == null ? null : t.GetField("previewImagePath", BindingFlags.Instance | BindingFlags.NonPublic);
             if (set != null && _mcPreviewPath != null) { TryPatch(harmony, set, null, "ModCreateSelectedPostfix", null); Trace("patched CreateModMenuViewModel.SelectedUserCreatedMod"); }
             else Trace("CreateModMenuViewModel not found: ModCreateFill not available");
+        }
+
+        /// <summary>Receives the Loaded event of a Create Mod view and the SizeChanged of its window (bound to Noesis' delegates by reflection).</summary>
+        sealed class McFitHandler
+        {
+            public AlternativeGameInterfacePlugin Plugin;
+            public void Loaded(object sender, object e) { if (Enabled) Plugin.FitCreateMod(sender, "loaded"); }
+            public void WinSize(object sender, object e) { Plugin.CreateModWinSize(sender); }
+        }
+
+        static void ModCreateViewCreated(object __instance)
+        {
+            var a = Active;
+            if ((object)a == null || a._modCreateFit == null || !a._modCreateFit.Value || __instance == null) return;
+            if (a._mcFitHandler == null) a._mcFitHandler = new McFitHandler { Plugin = a };
+            a.Hook(__instance, "Loaded", a._mcFitHandler, "Loaded");
+            a.FitCreateMod(__instance, "created");     // the view has no window yet here; retried at Loaded
+        }
+
+        /// <summary>Change Log = the box with MinLines (3 in the game's XAML), Mod Description = the other box that wraps its text.</summary>
+        void FitCreateMod(object view, string when)
+        {
+            try
+            {
+                var root = view as Noesis.FrameworkElement;
+                if (root == null || _modCreateFit == null || !_modCreateFit.Value || McFitDone.TryGetValue(view, out _)) return;
+                Noesis.TextBox changelog = null, description = null;
+                var stack = new Stack<Noesis.DependencyObject>(); stack.Push(root);
+                for (int budget = 5000; stack.Count > 0 && --budget > 0;)
+                {
+                    var e = stack.Pop();
+                    var tb = e as Noesis.TextBox;
+                    if (tb != null)
+                    {
+                        if (tb.MinLines >= 3) changelog = tb;
+                        else if (tb.TextWrapping == Noesis.TextWrapping.Wrap) description = tb;
+                        continue;
+                    }
+                    int n = Noesis.VisualTreeHelper.GetChildrenCount(e);
+                    for (int k = 0; k < n; k++) { var c = Noesis.VisualTreeHelper.GetChild(e, k); if (c != null) stack.Push(c); }
+                }
+                if (changelog == null && description == null) return;      // the boxes are not in the tree yet
+                var win = AncestorWindow(root);
+                if (win == null) return;                                   // the view is not in a window yet: retried at Loaded
+                McFitDone.Add(view, new object());
+                foreach (var tb in new[] { changelog, description })
+                {
+                    if (tb == null) continue;
+                    tb.VerticalScrollBarVisibility = Noesis.ScrollBarVisibility.Auto;
+                    tb.HorizontalScrollBarVisibility = Noesis.ScrollBarVisibility.Disabled;   // both wrap their text, no sideways scrolling
+                    var sv = FindDescendant<Noesis.ScrollViewer>(tb);    // the game's TextBox template keeps the inner scrollviewer without these values
+                    if (sv != null) { sv.VerticalScrollBarVisibility = Noesis.ScrollBarVisibility.Auto; sv.HorizontalScrollBarVisibility = Noesis.ScrollBarVisibility.Disabled; }
+                }
+                if (changelog != null)
+                {
+                    McFitBoxes.Remove(win); McFitBoxes.Add(win, changelog);
+                    changelog.MaxHeight = Math.Max(60f, ((Noesis.FrameworkElement)win).ActualHeight * 0.3f);
+                    Hook(win, "SizeChanged", _mcFitHandler, "WinSize");
+                    Trace("create mod: Change Log capped at 30 % of the window, boxes scroll vertically (" + when + ")");
+                }
+                else Trace("create mod: no Change Log box found (game updated?), description only (" + when + ")");
+            }
+            catch (Exception e) { Trace("create mod fit: " + e.Message); }
+        }
+
+        /// <summary>The window of the form was resized: the Change Log box follows at 30 % of the window's height.</summary>
+        void CreateModWinSize(object win)
+        {
+            try
+            {
+                var fe = win as Noesis.FrameworkElement;
+                if (McFitBoxes.TryGetValue(win, out var box) && box is Noesis.TextBox tb && fe != null)
+                    tb.MaxHeight = Math.Max(60f, fe.ActualHeight * 0.3f);
+            }
+            catch { }
+        }
+
+        /// <summary>The game's window (SeapowerUI.Window) that holds the element, up the visual tree.</summary>
+        object AncestorWindow(Noesis.DependencyObject e)
+        {
+            for (var p = Noesis.VisualTreeHelper.GetParent(e); p != null; p = Noesis.VisualTreeHelper.GetParent(p))
+                if (_winType != null && _winType.IsInstanceOfType(p)) return p;
+            return null;
         }
 
         static string Plain(string s)

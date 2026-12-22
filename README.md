@@ -2,7 +2,9 @@
 
 A Sea Power mod that makes the game's windows smarter (formerly "Smart Windows").
 
-**Version 2.10.0**
+**Version 3.0.0**
+
+**Source code:** [rgreat/SeaPower.AlternativeGameInterface](https://github.com/rgreat/SeaPower.AlternativeGameInterface) - the mod's release repository: full source code and the released builds.
 
 Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several monitors, windows that remember their place and state, transparency, a richer interface for missions and campaigns.
 
@@ -21,7 +23,7 @@ Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several m
 9. In-game settings window (gear button in the title bar of a remembered window): a one-line tab strip, search by option names, hints, undo, a row of the installed Alternative mods to switch between their windows, one Language drop-down for all of them.
 10. Background pictures of the main menu and loading screens: only the mods' (default), mixed with the game's, or only the game's. Main menu: a slideshow (default) or the game's video.
 11. Main menu: "Encyclopedia" opens the Unit Reference window at once, "Encyclopedia 3D" is the game's own (optional). Save / Load in the pause menu of Encyclopedia 3D.
-12. Mission editor: the open-mission picker starts in the last mission's folder; *.ini files are light blue. Save / Load windows remember their last folder and sort order; Load game opens on entering Scenarios / Campaign, beside the menu (the one opened by the mod closes when you choose a campaign); Create Mod fills in the folder and picture of your Workshop item.
+12. Mission editor: the open-mission picker starts in the last mission's folder; *.ini files are light blue. Save / Load windows remember their last folder and sort order; Load game opens on entering Scenarios / Campaign, beside the menu (the one opened by the mod closes when you choose a campaign); Create Mod fills in the folder and picture of your Workshop item, its window is remembered (place and size) and its Change Log / Mod Description boxes scroll vertically instead of growing with the text and pushing the rest of the form out of the window (the Change Log stops at 30 % of the window's height).
 13. Enhances the UI of the Unit Reference (encyclopedia) window:
    - Adds a movable splitter between the unit tree and the unit data; the tree width is remembered.
    - The chosen country, the search panel (category, filters, search text) and whether the unit tree is shown are remembered.
