@@ -2,6 +2,8 @@
 
 Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several monitors, windows that remember their place and state, transparency, a richer interface for missions and campaigns.
 
+[b]Source code:[/b] [url=https://github.com/rgreat/SeaPower.AlternativeGameInterface]rgreat/SeaPower.AlternativeGameInterface[/url] - the mod's release repository: full source code and the released builds.
+
 [h1]Requires [b]R.A.T.S. Keel[/b] (main) or [b]Anchor Chain[/b] (fallback)[/h1]
 
 [h1]Features[/h1]
