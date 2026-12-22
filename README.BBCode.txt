@@ -1,8 +1,7 @@
 [b]Version 3.0.0[/b]
 
 Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several monitors, windows that remember their place and state, transparency, a richer interface for missions and campaigns.
-
-[b]Source code:[/b] [url=https://github.com/rgreat/SeaPower.AlternativeGameInterface]rgreat/SeaPower.AlternativeGameInterface[/url] - the mod's release repository: full source code and the released builds.
+Source code: [url=https://github.com/rgreat/SeaPower.AlternativeGameInterface]GitHub[/url]
 
 [h1]Requires [b]R.A.T.S. Keel[/b] (main) or [b]Anchor Chain[/b] (fallback)[/h1]
 
@@ -60,12 +59,11 @@ The window title and the name beside the tabs show the unit's name, class or typ
 [h1]Compatibility[/h1]
 [list]
 [*]Supports Sea Power version 0.9.2 and newer.
-[*]Loaders: R.A.T.S. Keel (main) or Anchor Chain (fallback).
 [/list]
 
 [h1]Install[/h1]
 [olist]
-[*]Subscribe to [url=https://steamcommunity.com/workshop/filedetails/?id=3835527459]RATS Keel[/url] (the main loader; [url=https://steamcommunity.com/workshop/filedetails/?id=3380210757]Anchor Chain[/url] is a fallback) and follow instructions on mods page.
+[*]Subscribe to [url=https://steamcommunity.com/workshop/filedetails/?id=3835527459]RATS Keel[/url] or [url=https://steamcommunity.com/workshop/filedetails/?id=3380210757]Anchor Chain[/url] and follow instructions on mods page.
 [*]Subscribe to this mod.
 [*]Start [b]Sea Power[/b].
 [*]Enable mod in game's [b]Mod Manager[/b] and press [b]Apply[/b] button.
