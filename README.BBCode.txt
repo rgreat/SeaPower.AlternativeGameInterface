@@ -46,12 +46,10 @@ The window title and the name beside the tabs show the unit's name, class or typ
 [*]Unit Status: a "Track State" tab for a selected contact of another side, in an optional compact layout.
 [*]Campaign: the "Upgrade ship..." button in the Task Force Builder; a damaged ship can be dismissed (repair cost deducted); loadouts are sorted by date; a hull swap is priced from the roster. A submarine away for service stays in the Reserve and is shown on the Submarines tab.
 [*]Main menu: the News window gets the mod's gear and frame and fills the free area; "_Custom Mission" is hidden in SCENARIOS; the game's resize cursors work outside a mission.
-[*]Optional "Keep map view on resize": the Tactical Display's zoom follows its window size, so the visible area stays.
 [*]Event Log: every track number is a link; a repeated click centres the Tactical Display on it (both optional). A compact layout and wrapping of long lines (optional).
 [*]Settings entry "Game Interface" in the main menu (under Mod Manager) and the pause menu (under Options); with several of the author's mods it becomes "Alternative Mods".
 [*]Binoculars: at max zoom they start with the normal view instead of the night / thermal filter (by day, optional). Ship binoculars can look below the horizon (In Mission tab).
 [*]Desktop mode: the other monitors work like the main one for windows (Monitor in the window's menu).
-[*]Formation Manager: optionally a click goes to the unit and a double click centres the map.
 [*]Tactical Display: unit labels on a chosen side, without overlaps (other sides first, then fewer lines); formation names around the formation (with distance and altitude for flights), formation lines, FRND inside the label; Shift + wheel zooms finer. A contact's position ellipse never comes nearer than the sensor; many sonobuoys shrink and lose their text.
 [*]Video options: the Frame Rate Limit slider goes up to 250, with a "Remove frame rate limit" check box; the V-Sync list gets "Adaptive V-Sync"; an optional FPS counter on every monitor (its place is kept per desktop).
 [/olist]
