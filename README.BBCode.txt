@@ -1,4 +1,4 @@
-[b]Version 3.0.0[/b]
+[b]Version 3.0.1[/b]
 
 Alternative Game Interface: a flexible Sea Power UI. Desktop mode with several monitors, windows that remember their place and state, transparency, a richer interface for missions and campaigns.
 Source code: [url=https://github.com/rgreat/SeaPower.AlternativeGameInterface]GitHub[/url]
@@ -18,15 +18,16 @@ Source code: [url=https://github.com/rgreat/SeaPower.AlternativeGameInterface]Gi
 [*]In-game settings window (gear button in the title bar of a remembered window): tabs, search, hints, undo, a row of mods, one shared language.
 [*]Background pictures of the main menu and loading screens: only the mods' (default), mixed with the game's, or only the game's. Main menu: slideshow (default) or game video.
 [*]Main menu: "Encyclopedia" opens the Unit Reference window at once, "Encyclopedia 3D" is the game's own (optional). Save / Load in the pause menu of Encyclopedia 3D. Mod Profiles get a Save button.
-[*]Mission editor: the open-mission picker starts in the last mission's folder; *.ini files are light blue. Save / Load windows remember their last folder and sort order; Load game opens on entering Scenarios / Campaign, beside the menu; Create Mod fills in the Workshop item's folder and picture, its window is remembered, Change Log / Description scroll instead of overflowing the window.
+[*]Mission editor: the open-mission picker starts in the last mission's folder; *.ini files are light blue. Save / Load windows remember their last folder and sort order; Load game opens on entering Scenarios / Campaign, beside the menu; Create Mod fills in the Workshop item's folder and picture, its window is remembered, Change Log / Description scroll (no overflow).
 [*]Enhances the UI of the Unit Reference (encyclopedia) window:
 Adds a movable splitter between the unit tree and the unit data; the tree width is remembered.
 The country, the search panel (category, filters, text) and the shown / hidden tree are remembered.
 A tidier tree: classes sorted by service date, loadout variants (Early, Late, ASW...) gathered under the class.
 The tree scrolls to the selected unit; the wheel scrolls it only over the tree.
 A click on a class selects its earliest variant (optional).
-The unit the window was opened for stays in the tree despite filters.
+The unit the window was opened for stays in the tree despite filters; Replace gives the kept place to the new unit (the tree re-filters).
 Without "Search by name only" the search also covers descriptions and unit ids.
+"Search by name only" matches both name forms: the usual and the NATO one ("Fencer" finds the Su-24M).
 Tooltips on the links to weapons, sensors, systems.
 Loadout selector for ships, submarines and land units too, not only aircraft.
 "Source" drop-down by the search box: show units of the ticked sources (base game, mods).
@@ -41,7 +42,7 @@ The window title and the name beside the tabs show the unit's name, class or typ
 [*]Campaign "Strict loadouts" (optional): a check box on the start screen; the Task Force Builder offers ship versions only for ships the mission offers or you own.
 [*]Localization: settings and hints in the game's 9 languages; texts editable (lang folder).
 [*]Desktop mode (on by default) ("Enable desktop mode"): Tactical Display and World View work as ordinary windows (free move and size, snapping, levels). The "Toggle fullscreen minimap" key (Tab by default) switches between 2 - 5 desktops: each keeps the place, size, look and open state of the windows; the active desktop is remembered. A replaceable backdrop picture is behind them. Backspace shows the 3D view full screen. The compass tape moves into the World View window.
-[*]A small arrow next to the gear of a window opens its look menu: opacity, scale, text contrast and level; World View: camera offset (as the Camera Offset mod). The Tactical Display and World View start at the bottom level.
+[*]A small arrow next to the gear of a window opens its look menu: opacity, scale, text contrast and level; World View: camera offset (as the Camera Offset mod).
 [*]The mission's time panel and the mission timer under it can be dragged; double-click puts them back. The place is kept per desktop. A saved mission can be paused as soon as it is loaded and its briefing closed at once (two options).
 [*]Unit Status: a "Track State" tab for a selected contact of another side, in an optional compact layout.
 [*]Campaign: the "Upgrade ship..." button in the Task Force Builder; a damaged ship can be dismissed (repair cost deducted); loadouts are sorted by date; a hull swap is priced from the roster. A submarine away for service stays in the Reserve and is shown on the Submarines tab.
